@@ -77,7 +77,7 @@ export type FrameworkParam<N extends string> = {
    * Get the template files of the project.
    *
    * The files are expected to be in the original non-playground layout. They
-   * will get converted using `convertToPlayground` implementation as needed.
+   * can be converted using `convertToPlayground` implementation when necessary.
    *
    * @param version version to get the templates for (must exist in `versions`)
    * @returns the template files (in the original layout)

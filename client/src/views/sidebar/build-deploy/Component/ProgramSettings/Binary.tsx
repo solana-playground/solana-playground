@@ -9,7 +9,7 @@ import {
 } from "../../../../../utils";
 import { useRenderOnChange } from "../../../../../hooks";
 
-const ProgramBinary = () => (
+const Binary = () => (
   <Wrapper>
     <Import />
     <Export />
@@ -64,4 +64,4 @@ const Export = () => {
   );
 };
 
-export default ProgramBinary;
+export default Binary;

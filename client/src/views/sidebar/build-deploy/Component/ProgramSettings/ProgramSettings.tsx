@@ -2,40 +2,53 @@ import { FC, ReactNode, useEffect, useState } from "react";
 import styled, { css } from "styled-components";
 
 import Foldable from "../../../../../components/Foldable";
+import Binary from "./Binary";
 import BuildFlags from "./BuildFlags";
 import Idl from "./Idl";
-import ProgramBinary from "./ProgramBinary";
 import ProgramId from "./ProgramId";
+import Tooling from "./Tooling";
 import { PgFramework, PgSettings } from "../../../../../utils";
-import { useExplorer } from "../../../../../hooks";
+import { useExplorer, useRenderOnChange } from "../../../../../hooks";
 
 /** All program settings */
 const DEFAULT_PROGRAM_SETTINGS: ProgramSettingProps[] = [
   {
     title: "Program ID",
-    description:
-      "Import/export program keypair or input a public key for the program",
+    description: "Program address or keypair",
     element: <ProgramId />,
     isOpen: true,
   },
   {
-    title: "Program binary",
-    description: "Import your program and deploy without failure",
-    element: <ProgramBinary />,
+    title: "Binary",
+    description: "Program binary",
+    element: <Binary />,
   },
   {
     title: "IDL",
-    description: "Program IDL interactions (PMP)",
+    description: "Program IDL (deployment uses PMP)",
     element: <Idl />,
   },
 ];
 
 const ProgramSettings = () => {
+  const experimentalUnstable = useRenderOnChange(
+    PgSettings.onDidChangeExperimentalUnstable
+  );
+
   const [settings, setSettings] = useState<ProgramSettingProps[]>();
 
   const explorer = useExplorer();
 
   useEffect(() => {
+    const settings = [...DEFAULT_PROGRAM_SETTINGS];
+    if (PgSettings.experimental.unstable) {
+      settings.splice(1, 0, {
+        title: "Tooling",
+        description: "Program build toolchain",
+        element: <Tooling />,
+      });
+    }
+
     const framework = PgFramework.getFromFiles();
     switch (framework?.name) {
       case "Anchor":
@@ -45,33 +58,29 @@ const ProgramSettings = () => {
           process.env.NODE_ENV !== "production" &&
           !PgSettings.experimental.unstable
         ) {
-          setSettings([
-            ...DEFAULT_PROGRAM_SETTINGS,
-            {
-              title: "Build flags",
-              description: "Anchor build flags",
-              element: <BuildFlags />,
-            },
-          ]);
-          break;
+          settings.push({
+            title: "Build flags",
+            description: "Anchor build flags",
+            element: <BuildFlags />,
+          });
         }
 
-        setSettings(DEFAULT_PROGRAM_SETTINGS);
         break;
       }
-
-      default:
-        setSettings(DEFAULT_PROGRAM_SETTINGS);
     }
+
+    setSettings(settings);
   }, []);
 
   if (!settings || !explorer.allWorkspaceNames?.length) return null;
 
   return (
     <Wrapper>
-      {settings.map((setting) => (
-        <ProgramSetting key={setting.title} {...setting} />
-      ))}
+      {settings
+        .filter((s) => s.title !== "Template" || experimentalUnstable)
+        .map((setting) => (
+          <ProgramSetting key={setting.title} {...setting} />
+        ))}
     </Wrapper>
   );
 };

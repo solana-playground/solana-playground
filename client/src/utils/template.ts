@@ -22,4 +22,33 @@ export class PgTemplate {
     );
     return paths.map((path, i) => [path, contents[i]]);
   }
+
+  /**
+   * Get template data (metadata) from files.
+   *
+   * @param files template files
+   * @returns the template metadata
+   */
+  static getMetadataFromFiles(files: TupleFiles) {
+    const PACKAGE_NAME_VERSION_REGEX =
+      /\[package\]name\s*=\s*"(.*?)"version\s*=\s*"(.*?)"/;
+    const manifestResults = files
+      .map(([path, content]) => {
+        if (!path.endsWith("Cargo.toml")) return null;
+        return PACKAGE_NAME_VERSION_REGEX.exec(content.replaceAll("\n", ""));
+      })
+      .filter(PgCommon.isNonNullish);
+    switch (manifestResults.length) {
+      case 0:
+        throw new Error("Failed to find template manifest");
+      case 1: {
+        const [, name, version] = manifestResults[0];
+        return { name, version };
+      }
+      default:
+        throw new Error(
+          `Unexpected amount of manifests (${manifestResults.length})`
+        );
+    }
+  }
 }
