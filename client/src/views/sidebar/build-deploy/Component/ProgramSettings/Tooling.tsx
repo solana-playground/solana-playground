@@ -15,8 +15,10 @@ import {
 
 // TODO: Share with `CreateWorkspace`
 const Tooling = () => {
-  const [frameworkName, setFrameworkName] = useState<FrameworkName>();
-  const [version, setVersion] = useState<string>();
+  const [state, setState] = useState<{
+    frameworkName: FrameworkName;
+    version: string;
+  }>();
   const [statusTextProps, setStatusTextProps] = useState<TextProps>();
 
   // Get the initial framework name and version
@@ -49,9 +51,7 @@ const Tooling = () => {
           throw new Error(`Unsupported framework version: ${version}`);
         }
 
-        setFrameworkName(framework.name);
-        setVersion(version);
-
+        setState({ frameworkName: framework.name, version });
         return;
       }
     } catch (e: any) {
@@ -71,38 +71,27 @@ const Tooling = () => {
   );
 
   const frameworkOpt = useMemo(
-    () => findSelectOption(frameworkOpts, frameworkName),
-    [frameworkOpts, frameworkName]
+    () => findSelectOption(frameworkOpts, state?.frameworkName),
+    [frameworkOpts, state?.frameworkName]
   );
-
-  // Sync `frameworkName` and `frameworkOpt`
-  useEffect(() => {
-    if (frameworkName) {
-      setFrameworkName(frameworkOpt?.value ? frameworkOpt.value : null);
-    }
-  }, [frameworkName, frameworkOpt]);
 
   const versionOpts = useMemo(() => {
-    if (!frameworkName) return [];
-    return [...PgFramework.get(frameworkName).versions]
-      .sort((a, b) => PgCommon.compareVersion(b, a))
-      .map((ver, i) => ({ label: i ? ver : `${ver} (latest)`, value: ver }));
-  }, [frameworkName]);
+    if (!state?.frameworkName) return [];
+    return getSortedVersions(state.frameworkName).map((ver, i) => ({
+      label: i ? ver : `${ver} (latest)`,
+      value: ver,
+    }));
+  }, [state?.frameworkName]);
 
   const versionOpt = useMemo(
-    () => findSelectOption(versionOpts, version),
-    [versionOpts, version]
+    () => findSelectOption(versionOpts, state?.version),
+    [versionOpts, state?.version]
   );
-
-  // Sync `version` and `versionOpt`
-  useEffect(() => {
-    if (version) setVersion(versionOpt?.value ? versionOpt.value : null);
-  }, [version, versionOpt]);
 
   // Update framework and version
   const initialized = useRef(false);
   useAsyncEffect(async () => {
-    if (!frameworkName || !version) return;
+    if (!state) return;
 
     // Skip update on the initial mount
     if (!initialized.current) {
@@ -118,8 +107,8 @@ const Tooling = () => {
       });
 
       await PgCommon.transition(async () => {
-        const framework = PgFramework.get(frameworkName);
-        const templateFiles = await framework.getTemplateFiles(version);
+        const framework = PgFramework.get(state.frameworkName);
+        const templateFiles = await framework.getTemplateFiles(state.version);
         const { convertToPlayground } = await framework.import();
         const pgFiles = await convertToPlayground(templateFiles);
         const manifest = pgFiles.find(([path]) => path === "Cargo.toml");
@@ -141,9 +130,9 @@ const Tooling = () => {
         icon: <Sad />,
       });
     }
-  }, [frameworkName, version]);
+  }, [state]);
 
-  if (!frameworkName) {
+  if (!state) {
     if (statusTextProps) {
       return (
         <Wrapper>
@@ -162,7 +151,13 @@ const Tooling = () => {
         <Select
           options={frameworkOpts}
           value={frameworkOpt}
-          onChange={(opt) => setFrameworkName(opt.value)}
+          onChange={(opt) => {
+            const frameworkName = opt.value;
+            setState({
+              frameworkName,
+              version: getSortedVersions(frameworkName)[0],
+            });
+          }}
         />
       </Row>
 
@@ -171,12 +166,28 @@ const Tooling = () => {
         <Select
           options={versionOpts}
           value={versionOpt}
-          onChange={(opt) => setVersion(opt.value)}
+          onChange={(opt) => setState((s) => ({ ...s!, version: opt.value }))}
         />
       </Row>
 
       <Row>{statusTextProps && <Text {...statusTextProps} />}</Row>
     </Wrapper>
+  );
+};
+
+/**
+ * Get the available framework versions (sorted from newest to oldest; based on
+ * SemVer, not release date).
+ *
+ * @param frameworkName framework name
+ * @returns the sorted versions
+ */
+const getSortedVersions = (frameworkName: FrameworkName) => {
+  return (
+    // Copy into a new array because `sort` modifies the array in-place
+    [...PgFramework.get(frameworkName).versions]
+      // Newest -> Oldest (SemVer)
+      .sort((a, b) => PgCommon.compareVersion(b, a))
   );
 };
 
