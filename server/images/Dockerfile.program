@@ -19,11 +19,11 @@ WORKDIR ${HOME}
 RUN sh -c "$(curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs)" -- -y
 ENV PATH="${HOME}/.cargo/bin:${PATH}"
 
-FROM base AS binary
-
-# Cache toolchain
+# Cache toolchain and make builds reproducable
 COPY rust-toolchain.toml .
 RUN cargo --version
+
+FROM base AS binary
 
 # Cache deps
 COPY Cargo.* .
