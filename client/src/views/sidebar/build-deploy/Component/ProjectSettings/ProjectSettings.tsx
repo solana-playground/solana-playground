@@ -10,8 +10,8 @@ import Tooling from "./Tooling";
 import { PgFramework, PgSettings } from "../../../../../utils";
 import { useExplorer, useRenderOnChange } from "../../../../../hooks";
 
-/** All program settings */
-const DEFAULT_PROGRAM_SETTINGS: ProgramSettingProps[] = [
+/** All project settings */
+const DEFAULT_PROJECT_SETTINGS: ProjectSettingProps[] = [
   {
     title: "Program ID",
     description: "Program address or keypair",
@@ -30,17 +30,17 @@ const DEFAULT_PROGRAM_SETTINGS: ProgramSettingProps[] = [
   },
 ];
 
-const ProgramSettings = () => {
+const ProjectSettings = () => {
   const experimentalUnstable = useRenderOnChange(
     PgSettings.onDidChangeExperimentalUnstable
   );
 
-  const [settings, setSettings] = useState<ProgramSettingProps[]>();
+  const [settings, setSettings] = useState<ProjectSettingProps[]>();
 
   const explorer = useExplorer();
 
   useEffect(() => {
-    const settings = [...DEFAULT_PROGRAM_SETTINGS];
+    const settings = [...DEFAULT_PROJECT_SETTINGS];
     if (PgSettings.experimental.unstable) {
       settings.splice(1, 0, {
         title: "Tooling",
@@ -79,7 +79,7 @@ const ProgramSettings = () => {
       {settings
         .filter((s) => s.title !== "Template" || experimentalUnstable)
         .map((setting) => (
-          <ProgramSetting key={setting.title} {...setting} />
+          <ProjectSetting key={setting.title} {...setting} />
         ))}
     </Wrapper>
   );
@@ -93,7 +93,7 @@ const Wrapper = styled.div`
   border-top: 1px solid ${({ theme }) => theme.colors.default.border};
 `;
 
-interface ProgramSettingProps {
+interface ProjectSettingProps {
   /** Title text that will be shown as a foldable title */
   title: string;
   /** Description of the setting that will be shown after unfolding */
@@ -104,39 +104,39 @@ interface ProgramSettingProps {
   isOpen?: boolean;
 }
 
-const ProgramSetting: FC<ProgramSettingProps> = ({
+const ProjectSetting: FC<ProjectSettingProps> = ({
   title,
   description,
   element,
   isOpen,
 }) => (
-  <ProgramSettingWrapper>
+  <ProjectSettingWrapper>
     <Foldable isOpen={isOpen} element={title}>
-      <ProgramSettingsInside>
-        <ProgramSettingDescription>{description}</ProgramSettingDescription>
-        <ProgramSettingContent>{element}</ProgramSettingContent>
-      </ProgramSettingsInside>
+      <ProjectSettingsInside>
+        <ProjectSettingDescription>{description}</ProjectSettingDescription>
+        <ProjectSettingContent>{element}</ProjectSettingContent>
+      </ProjectSettingsInside>
     </Foldable>
-  </ProgramSettingWrapper>
+  </ProjectSettingWrapper>
 );
 
-const ProgramSettingWrapper = styled.div`
+const ProjectSettingWrapper = styled.div`
   margin-top: 1rem;
 `;
 
-const ProgramSettingsInside = styled.div`
+const ProjectSettingsInside = styled.div`
   padding: 0 0.5rem;
 `;
 
-const ProgramSettingDescription = styled.div`
+const ProjectSettingDescription = styled.div`
   ${({ theme }) => css`
     color: ${theme.colors.default.textSecondary};
     font-size: ${theme.font.code.size.small};
   `}
 `;
 
-const ProgramSettingContent = styled.div`
+const ProjectSettingContent = styled.div`
   margin-top: 0.5rem;
 `;
 
-export default ProgramSettings;
+export default ProjectSettings;

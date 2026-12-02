@@ -2,13 +2,13 @@ import styled from "styled-components";
 
 import Build from "./Build";
 import Deploy from "./Deploy";
-import ProgramSettings from "./ProgramSettings";
+import ProjectSettings from "./ProjectSettings";
 
 const BuildDeploy = () => (
   <Wrapper>
     <Build />
     <Deploy />
-    <ProgramSettings />
+    <ProjectSettings />
   </Wrapper>
 );
 
