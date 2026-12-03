@@ -149,9 +149,7 @@ const printGuardSet = (
     printWithStyle(
       innerPadding,
       "date",
-      PgCommon.getFormattedDateFromUnixTimestamp(
-        guardSet.startDate.date.toNumber()
-      )
+      PgCommon.formatUnixTimestamp(guardSet.startDate.date.toNumber())
     );
   } else {
     printWithStyle(padding, "start date", "none");
@@ -206,9 +204,7 @@ const printGuardSet = (
     printWithStyle(
       innerPadding,
       "date",
-      PgCommon.getFormattedDateFromUnixTimestamp(
-        guardSet.endDate.date.toNumber()
-      )
+      PgCommon.formatUnixTimestamp(guardSet.endDate.date.toNumber())
     );
   } else {
     printWithStyle(padding, "end date", "none");

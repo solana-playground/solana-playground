@@ -172,12 +172,14 @@ const Tx: FC<PgWeb3.ConfirmedSignatureInfo> = ({
     return () => clearTimeout(id);
   }, [hover]);
 
-  const now = new Date().getTime() / 1000;
-  const timePassed = blockTime
-    ? PgCommon.formatSeconds(now - blockTime, { shorten: true })
-    : null;
-
   const blockExplorer = useBlockExplorer();
+
+  // Avoid memoization to update on each re-render
+  const timePassed = blockTime
+    ? PgCommon.formatSeconds(PgCommon.getUnixTimestamp() - blockTime, {
+        shorten: true,
+      })
+    : null;
 
   return (
     <TxWrapper ref={wrapperRef} onMouseEnter={enter} onMouseLeave={leave}>

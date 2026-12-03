@@ -540,7 +540,36 @@ export class PgCommon {
   }
 
   /**
-   * Convert seconds into human readable string format.
+   * Get the current UNIX timestamp in seconds.
+   *
+   * @returns the current UNIX timestamp (in seconds)
+   */
+  static getUnixTimestamp() {
+    return Math.floor(Date.now() / 1000);
+  }
+
+  /**
+   * Convert UNIX timestamp to human readable date time.
+   *
+   * @param unixTs UNIX timestamp in seconds
+   * @param opts date format options
+   * @returns formatted date string
+   */
+  static formatUnixTimestamp(
+    unixTs: number,
+    opts?: {
+      locale: string;
+    } & Pick<Intl.DateTimeFormatOptions, "dateStyle" | "timeStyle" | "timeZone">
+  ) {
+    return new Intl.DateTimeFormat(opts?.locale ?? "en-US", {
+      dateStyle: opts?.dateStyle ?? "full",
+      timeStyle: opts?.timeStyle ?? "long",
+      timeZone: opts?.timeZone ?? "UTC",
+    }).format(unixTs * 1e3);
+  }
+
+  /**
+   * Convert seconds to human readable string output.
    *
    * @param secs duration in seconds
    * @param opts options:
@@ -555,7 +584,7 @@ export class PgCommon {
       ["s", secs < 60 ? (secs % 60).toFixed(2) : Math.floor(secs % 60)],
     ];
 
-    let parts = [];
+    const parts = [];
     for (const [abbr, dur] of durations) {
       if (!dur) continue;
       parts.push(`${dur}${abbr}`);
@@ -563,33 +592,6 @@ export class PgCommon {
     }
 
     return parts.join(" ") || "0s";
-  }
-
-  /**
-   * @returns the current UNIX timestamp (in seconds)
-   */
-  static getUnixTimestamp() {
-    return Math.floor(Date.now() / 1000);
-  }
-
-  /**
-   * Get human readable date time from unix timestamp
-   *
-   * @param unixTs unix timestamp in seconds
-   * @param opts date format options
-   * @returns formatted date string
-   */
-  static getFormattedDateFromUnixTimestamp(
-    unixTs: number,
-    opts?: {
-      locale: string;
-    } & Pick<Intl.DateTimeFormatOptions, "dateStyle" | "timeStyle" | "timeZone">
-  ) {
-    return new Intl.DateTimeFormat(opts?.locale ?? "en-US", {
-      dateStyle: opts?.dateStyle ?? "full",
-      timeStyle: opts?.timeStyle ?? "long",
-      timeZone: opts?.timeZone ?? "UTC",
-    }).format(unixTs * 1e3);
   }
 
   /**
