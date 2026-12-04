@@ -1,27 +1,41 @@
 import styled, { css } from "styled-components";
 
 import Button from "../../../components/Button";
+import Menu from "../../../components/Menu";
 import Tooltip from "../../../components/Tooltip";
-import { useWallet } from "../../../hooks";
-import { PgCommand } from "../../../utils";
+import { useRenderOnChange, useWallet } from "../../../hooks";
+import { PgCommand, PgWallet } from "../../../utils";
 
 export const Wallet = () => {
+  const show = useRenderOnChange(PgWallet.onDidChangeShow);
+
   const wallet = useWallet();
+  const isConnected = !!wallet;
 
   return (
-    <Tooltip element="Toggle Playground Wallet">
-      <ConnectButton
-        onClick={() => PgCommand.connect.execute()}
-        kind="transparent"
-        leftIcon={<WalletStatus isConnected={!!wallet} />}
-      >
-        {wallet
-          ? wallet.isPg
-            ? "Connected to Playground Wallet"
-            : `Connected to ${wallet.name}`
-          : "Not connected"}
-      </ConnectButton>
-    </Tooltip>
+    <Menu.Context
+      items={[
+        {
+          name: `${show ? "Hide" : "Show"} wallet pop-up`,
+          onClick: () => (PgWallet.show = !PgWallet.show),
+          showCondition: isConnected,
+        },
+      ]}
+    >
+      <Tooltip element="Toggle Playground Wallet">
+        <ConnectButton
+          onClick={() => PgCommand.connect.execute()}
+          kind="transparent"
+          leftIcon={<WalletStatus isConnected={isConnected} />}
+        >
+          {wallet
+            ? wallet.isPg
+              ? "Connected to Playground Wallet"
+              : `Connected to ${wallet.name}`
+            : "Not connected"}
+        </ConnectButton>
+      </Tooltip>
+    </Menu.Context>
   );
 };
 
