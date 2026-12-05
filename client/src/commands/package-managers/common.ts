@@ -25,13 +25,13 @@ You can enable them by running \
 export const createHandler = (names: { loading: string; success: string }) => {
   return async (input: { tokens: string[] }) => {
     PgTerminal.println(PgTerminal.info(`${names.loading}...`));
-    const startTime = performance.now();
+    const timer = PgCommon.measureDuration();
     await PgJsPackage.update(input.tokens);
-    const timePassed = (performance.now() - startTime) / 1000;
+    const elapsed = timer.measure();
     PgTerminal.println(
       `${PgTerminal.success(
         `${names.success} successful.`
-      )} Completed in ${PgCommon.formatSeconds(timePassed)}.`
+      )} Completed in ${PgCommon.formatSeconds(elapsed)}.`
     );
   };
 };

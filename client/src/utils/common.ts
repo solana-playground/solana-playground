@@ -549,6 +549,17 @@ export class PgCommon {
   }
 
   /**
+   * Create a timer to measure the elapsed duration in seconds.
+   *
+   * @returns the timer
+   */
+  static measureDuration() {
+    // TODO: Support `start`, `pause`, `stop` and `reset`?
+    const start = performance.now();
+    return { measure: () => (performance.now() - start) / 1000 };
+  }
+
+  /**
    * Convert UNIX timestamp to human readable date time.
    *
    * @param unixTs UNIX timestamp in seconds

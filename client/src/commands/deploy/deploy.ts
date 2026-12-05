@@ -43,13 +43,13 @@ export const deploy = createCmd({
     );
 
     try {
-      const startTime = performance.now();
+      const timer = PgCommon.measureDuration();
       await processDeploy();
-      const timePassed = (performance.now() - startTime) / 1000;
+      const elapsed = timer.measure();
       PgTerminal.println(
         `${PgTerminal.success(
           "Deployment successful."
-        )} Completed in ${PgCommon.formatSeconds(timePassed)}.`
+        )} Completed in ${PgCommon.formatSeconds(elapsed)}.`
       );
     } finally {
       PgView.setMainSecondaryProgress(0);
