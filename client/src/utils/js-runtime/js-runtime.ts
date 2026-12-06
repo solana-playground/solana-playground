@@ -236,6 +236,9 @@ export class PgJsRuntime {
       ["sleep", PgCommon.sleep],
     ];
 
+    // Restore Web Crypto if the iframe global was removed.
+    if (!iframeWindow.crypto) globals.push(["crypto", crypto]);
+
     // TODO: Remove
     if (!PgSettings.experimental.unstable) {
       // Playground global
