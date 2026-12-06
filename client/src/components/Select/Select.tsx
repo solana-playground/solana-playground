@@ -104,28 +104,30 @@ const mapTheme = (theme: any) => ({ ...theme, background: theme.bg });
  *
  * If not found, it will return the first option.
  *
- * @param opts options
+ * @param options select options
  * @param v value
- * @param recursed whether the function has recursed
+ * @param opts configuration options
  * @returns the option if found
  */
 export const findSelectOption = (
-  opts: any[],
+  options: any[],
   v: unknown,
-  recursed?: boolean
+  opts?: { noDefaultValue?: boolean }
 ): any => {
-  for (const opt of opts) {
+  for (const opt of options) {
     // Single options
     if (opt.value === v) return opt;
 
     // Groupped options
     if (opt.options) {
-      const res = findSelectOption(opt.options, v, true);
+      const res = findSelectOption(opt.options, v, {
+        noDefaultValue: true,
+      });
       if (res) return res;
     }
   }
 
-  if (!recursed) return opts.at(0);
+  if (!opts?.noDefaultValue) return options.at(0);
 };
 
 export default Select;
