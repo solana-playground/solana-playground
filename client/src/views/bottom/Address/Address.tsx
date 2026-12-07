@@ -1,24 +1,44 @@
 import styled from "styled-components";
 
-import Link from "../../../components/Link";
+import Menu from "../../../components/Menu";
 import Tooltip from "../../../components/Tooltip";
-import { useBlockExplorer, useWallet } from "../../../hooks";
+import { Copy, External } from "../../../components/Icons";
+import { useBlockExplorer, useCopy, useWallet } from "../../../hooks";
 
 export const Address = () => {
   const blockExplorer = useBlockExplorer();
   const wallet = useWallet();
+  const walletPkStr = wallet ? wallet.publicKey.toBase58() : "";
+  const [copied, copyAddress] = useCopy(walletPkStr);
   if (!wallet) return null;
 
-  const walletPkStr = wallet.publicKey.toBase58();
   return (
-    <Tooltip element="Your address">
-      <AddressLink href={blockExplorer.getAddressUrl(walletPkStr)}>
-        {walletPkStr}
-      </AddressLink>
-    </Tooltip>
+    <Menu.Context
+      items={[
+        {
+          name: "Copy address",
+          onClick: copyAddress,
+          color: copied ? "success" : undefined,
+          icon: <Copy />,
+        },
+        {
+          name: `View in block explorer (${blockExplorer.name})`,
+          onClick: () => {
+            window.open(
+              blockExplorer.getAddressUrl(walletPkStr),
+              "_blank",
+              "noopener noreferrer"
+            );
+          },
+          icon: <External />,
+        },
+      ]}
+    >
+      <Tooltip element="Your address">
+        <AddressText>{walletPkStr}</AddressText>
+      </Tooltip>
+    </Menu.Context>
   );
 };
 
-const AddressLink = styled(Link)`
-  color: inherit;
-`;
+const AddressText = styled.span``;
