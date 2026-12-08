@@ -26,9 +26,12 @@ const Tooling = () => {
     const data = PgCommon.tryCall(() => {
       return PgTemplate.getMetadataFromFiles(PgExplorer.getAllFiles());
     });
-    if (!data) {
+    const versionedTemplate = data
+      ? TEMPLATES.find((t) => t === `${data.name}-${data.version}`)
+      : null;
+    if (!versionedTemplate) {
       setStatusTextProps({
-        children: "This template does not support version selection.",
+        children: "This template does not support version selection",
         kind: "info",
         icon: <Info />,
       });
@@ -36,24 +39,19 @@ const Tooling = () => {
     }
 
     try {
-      const { name, version } = data;
-      const versionedTemplate = TEMPLATES.find(
-        (t) => t === `${name}-${version}`
+      const { name, version } = data!;
+      const framework = PgFramework.all.find(
+        (f) => f.name.toLowerCase() === name
       );
-      if (versionedTemplate) {
-        const framework = PgFramework.all.find(
-          (f) => f.name.toLowerCase() === name
-        );
-        if (!framework) {
-          throw new Error(`Failed to find the current framework: ${name}`);
-        }
-        if (!framework.versions.includes(version)) {
-          throw new Error(`Unsupported framework version: ${version}`);
-        }
-
-        setState({ frameworkName: framework.name, version });
-        return;
+      if (!framework) {
+        throw new Error(`Failed to find the current framework: ${name}`);
       }
+      if (!framework.versions.includes(version)) {
+        throw new Error(`Unsupported framework version: ${version}`);
+      }
+
+      setState({ frameworkName: framework.name, version });
+      return;
     } catch (e: any) {
       setStatusTextProps({
         children: e?.message ? e.message : "Failed to get toolchain",
