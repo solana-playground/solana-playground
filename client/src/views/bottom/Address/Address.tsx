@@ -4,6 +4,7 @@ import Menu from "../../../components/Menu";
 import Tooltip from "../../../components/Tooltip";
 import { Copy, External } from "../../../components/Icons";
 import { useBlockExplorer, useCopy, useWallet } from "../../../hooks";
+import { PgCommon } from "../../../utils";
 
 export const Address = () => {
   const blockExplorer = useBlockExplorer();
@@ -24,11 +25,7 @@ export const Address = () => {
         {
           name: `View in block explorer (${blockExplorer.name})`,
           onClick: () => {
-            window.open(
-              blockExplorer.getAddressUrl(walletPkStr),
-              "_blank",
-              "noopener noreferrer"
-            );
+            PgCommon.openUrl(blockExplorer.getAddressUrl(walletPkStr));
           },
           icon: <External />,
         },

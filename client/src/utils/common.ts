@@ -266,6 +266,15 @@ export class PgCommon {
   }
 
   /**
+   * Open an URL in a new tab.
+   *
+   * @param url URL to open
+   */
+  static openUrl(url: string) {
+    window.open(url, "_blank", "noopener noreferrer");
+  }
+
+  /**
    * @returns whether the given values are equal
    */
   static isEqual(value1: any, value2: any) {
