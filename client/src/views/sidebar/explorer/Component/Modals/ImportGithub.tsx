@@ -129,7 +129,7 @@ const Example: FC<ExampleProps> = ({ framework }) => (
       </FrameworkName>
     </FrameworkWrapper>
 
-    <ExampleButtonsWrapper>
+    <ButtonsWrapper>
       <Button
         onClick={async () => {
           await PgGithub.import(framework.githubExample.url);
@@ -151,9 +151,9 @@ const Example: FC<ExampleProps> = ({ framework }) => (
       </Button>
 
       <Link href={framework.githubExample.url}>
-        <Button rightIcon={<Github />}>Open on GitHub</Button>
+        <Button rightIcon={<Github />}>GitHub</Button>
       </Link>
-    </ExampleButtonsWrapper>
+    </ButtonsWrapper>
   </ExampleWrapper>
 );
 
@@ -164,21 +164,13 @@ const ExampleWrapper = styled.div`
   align-items: center;
 `;
 
-const ExampleButtonsWrapper = styled.div`
-  display: flex;
-
-  & > * {
-    margin-left: 1.5rem;
-  }
-`;
-
 const FrameworkWrapper = styled.div`
   ${({ theme }) => css`
+    flex: 1;
     padding: 0.5rem 1rem;
     width: fit-content;
     display: flex;
     align-items: center;
-    justify-content: center;
     border-radius: ${theme.default.borderRadius};
   `}
 `;
@@ -195,4 +187,14 @@ const FrameworkName = styled.span`
   margin-left: 0.5rem;
   font-weight: bold;
   color: ${({ theme }) => theme.colors.default.textSecondary};
+`;
+
+const ButtonsWrapper = styled.div`
+  width: 55%;
+  display: flex;
+  justify-content: flex-end;
+
+  & > * {
+    margin-left: 1rem;
+  }
 `;
