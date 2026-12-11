@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 
 import Text, { TextProps } from "../../../../../components/Text";
@@ -15,11 +15,20 @@ import {
 
 // TODO: Share with `CreateWorkspace`
 const Tooling = () => {
-  const [state, setState] = useState<{
+  const [state, _setState] = useState<{
     frameworkName: FrameworkName;
     version: string;
   }>();
   const [statusTextProps, setStatusTextProps] = useState<TextProps>();
+
+  // Only update if the state has changed (by value)
+  const setState: typeof _setState = useCallback((action) => {
+    _setState((s) => {
+      const state = PgCommon.callIfNeeded(action, s);
+      if (PgCommon.isEqual(s, state)) return s;
+      return state;
+    });
+  }, []);
 
   // Get the initial framework name and version
   useEffect(() => {
@@ -59,7 +68,7 @@ const Tooling = () => {
         icon: <Sad />,
       });
     }
-  }, []);
+  }, [setState]);
 
   const frameworks = useMemo(() => PgFramework.all.filter((f) => f.legacy), []);
 
