@@ -28,7 +28,7 @@ pub fn request_size_limit(limit: usize) -> RequestBodyLimitLayer {
 ///
 /// # Note
 ///
-/// The size depends on the existance and the order of the compression middleware. If the
+/// The size depends on the existence and the order of the compression middleware. If the
 /// compression layer is before this layer, the size will be the compressed size; otherwise, it will
 /// be the uncompressed (raw) size.
 pub fn response_size_limit(
