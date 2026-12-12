@@ -70,11 +70,9 @@ const Tooling = () => {
     }
   }, [setState]);
 
-  const frameworks = useMemo(() => PgFramework.all.filter((f) => f.legacy), []);
-
   const frameworkOpts = useMemo(
-    () => frameworks.map((f) => ({ label: f.name, value: f.name })),
-    [frameworks]
+    () => PgFramework.all.map((f) => ({ label: f.name, value: f.name })),
+    []
   );
 
   const frameworkOpt = useMemo(
