@@ -166,7 +166,8 @@ pub async fn bundle(
                     .map_err(|e| anyhow!("Invalid bundle stdout: {e}"))?,
                 str::from_utf8(&output.stderr)
                     .map_err(|e| anyhow!("Invalid bundle stderr: {e}"))?
-            ))?;
+            ))
+            .map_err(Into::into);
         }
 
         fs::rename(temp_host_path, &host_path)

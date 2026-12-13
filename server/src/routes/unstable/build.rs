@@ -83,6 +83,15 @@ impl BuildState {
 }
 
 /// Build the program.
+// TODO: Consider one of the following instead of ignoring:
+//
+// - Directly use `solpg_server::Error` instead of `anyhow`
+// - Use `map_err(Into::into)` instead of appending `?`
+// - Create another function that returns `anyhow::Result`
+#[allow(
+    clippy::needless_return_with_question_mark,
+    reason = "Explicit early `return` is clearer than omitting the keyword"
+)]
 pub async fn build(
     State(state): State<BuildState>,
     Json(payload): Json<BuildRequest>,
