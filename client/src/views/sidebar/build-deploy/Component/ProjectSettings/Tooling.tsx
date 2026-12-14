@@ -158,9 +158,13 @@ const Tooling = () => {
           value={frameworkOpt}
           onChange={(opt) => {
             const frameworkName = opt.value;
-            setState({
-              frameworkName,
-              version: getSortedVersions(frameworkName)[0],
+            setState((s) => {
+              if (s && s.frameworkName === frameworkName) return s;
+
+              return {
+                frameworkName,
+                version: getSortedVersions(frameworkName)[0],
+              };
             });
           }}
         />
