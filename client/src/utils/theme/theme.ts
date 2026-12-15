@@ -1099,6 +1099,7 @@ export class PgTheme {
     select.option.bg ??= input.bg;
     select.option.color ??= theme.colors.default.textSecondary;
     select.option.cursor ??= "pointer";
+    select.option.minWidth ??= "max-content";
     // Option::before
     select.option.before ??= {};
     select.option.before.color ??= theme.colors.default.primary;
