@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 
 import Text, { TextProps } from "../../../../../components/Text";
@@ -15,20 +15,11 @@ import {
 
 // TODO: Share with `CreateWorkspace`
 const Tooling = () => {
-  const [state, _setState] = useState<{
+  const [state, setState] = useState<{
     frameworkName: FrameworkName;
     version: string;
   }>();
   const [statusTextProps, setStatusTextProps] = useState<TextProps>();
-
-  // Only update if the state has changed (by value)
-  const setState: typeof _setState = useCallback((action) => {
-    _setState((s) => {
-      const state = PgCommon.callIfNeeded(action, s);
-      if (PgCommon.isEqual(s, state)) return s;
-      return state;
-    });
-  }, []);
 
   // Get the initial framework name and version
   useEffect(() => {
@@ -68,7 +59,7 @@ const Tooling = () => {
         icon: <Sad />,
       });
     }
-  }, [setState]);
+  }, []);
 
   const frameworkOpts = useMemo(
     () => PgFramework.all.map((f) => ({ label: f.name, value: f.name })),
@@ -160,7 +151,6 @@ const Tooling = () => {
             const frameworkName = opt.value;
             setState((s) => {
               if (s && s.frameworkName === frameworkName) return s;
-
               return {
                 frameworkName,
                 version: getSortedVersions(frameworkName)[0],
@@ -175,7 +165,13 @@ const Tooling = () => {
         <Select
           options={versionOpts}
           value={versionOpt}
-          onChange={(opt) => setState((s) => ({ ...s!, version: opt.value }))}
+          onChange={(opt) => {
+            const version = opt.value;
+            setState((s) => {
+              if (s && s.version === version) return s;
+              return { ...s!, version };
+            });
+          }}
         />
       </Row>
 
