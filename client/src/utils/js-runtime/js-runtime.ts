@@ -194,7 +194,9 @@ export class PgJsRuntime {
 
     // Promise/async errors
     iframeWindow.addEventListener("unhandledrejection", (ev) => {
-      PgTerminal.println(`    ${`Uncaught error: ${ev.reason.message}`}`);
+      PgTerminal.println(
+        `    ${`Uncaught error: ${ev.reason?.message ?? ev.reason}`}`
+      );
       // Does not require custom event dispatch to indicate running has finished
     });
 
