@@ -216,14 +216,7 @@ pub async fn build(
         return Err(anyhow!("Exceeded maximum build output length"))?;
     }
 
-    // Check unexpected build process errors (not regular compilation errors)
     let success = output.status.success();
-    if !success {
-        return Err(anyhow!(
-            "Failed to build: {}",
-            str::from_utf8(&output.stderr).map_err(|e| anyhow!("Invalid build output: {e}"))?
-        ))?;
-    }
 
     let stdout = String::from_utf8(output.stdout)
         .map_err(|e| anyhow!("Failed to convert stdout output to UTF-8: {e}"))?;

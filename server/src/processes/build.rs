@@ -76,8 +76,7 @@ fn build(args: &Args) -> Result<()> {
     // Build
     let status = template.build()(&args.build_args)?;
     if !status.success() {
-        // Compilation errors are expected; others are not
-        return Ok(());
+        return Err(anyhow!("Failed to build"));
     }
 
     // Allow help output
