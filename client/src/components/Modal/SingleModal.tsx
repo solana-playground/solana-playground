@@ -50,15 +50,18 @@ const SingleModal: FC<SingleModalProps> = ({
     }
   };
 
-  // Submit on Enter
+  // Submit on `Enter`.
+  //
   // Intentionally clicking the button in order to trigger the button's loading
   // state on Enter as opposed to using `handleSubmit` which wouldn't change
   // submit button's state.
   const buttonRef = useRef<HTMLButtonElement>(null);
   useKeybind("Enter", () => buttonRef.current?.click());
 
+  // Avoid passing `PgView.closeModal` directly here because `useOnClickOutside`
+  // passes the element to the callback, which then gets returned as a value
   const wrapperRef = useRef<HTMLDivElement>(null);
-  useOnClickOutside(wrapperRef, PgView.closeModal);
+  useOnClickOutside(wrapperRef, closeModalWithNoData);
 
   return (
     <Wrapper ref={wrapperRef}>
@@ -69,7 +72,7 @@ const SingleModal: FC<SingleModalProps> = ({
         {title && <Title>{title === true ? PROJECT_NAME : title}</Title>}
         {closeButton && (
           <CloseButtonWrapper hasTitle={!!title}>
-            <Button kind="icon" onClick={PgView.closeModal}>
+            <Button kind="icon" onClick={closeModalWithNoData}>
               <Close />
             </Button>
           </CloseButtonWrapper>
@@ -90,7 +93,7 @@ const SingleModal: FC<SingleModalProps> = ({
         {buttonProps && (
           <ButtonsWrapper>
             {!closeButton && buttonProps.onSubmit && (
-              <Button onClick={PgView.closeModal} kind="transparent">
+              <Button onClick={closeModalWithNoData} kind="transparent">
                 Cancel
               </Button>
             )}
@@ -113,6 +116,9 @@ const SingleModal: FC<SingleModalProps> = ({
     </Wrapper>
   );
 };
+
+/** Close the current modal with data (same as cancelling). */
+const closeModalWithNoData = () => PgView.closeModal();
 
 const Wrapper = styled(FadeIn)`
   ${({ theme }) => css`
