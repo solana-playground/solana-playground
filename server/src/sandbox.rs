@@ -539,7 +539,7 @@ impl<'a> Sandbox<'a> {
                                 local dns_output
                                 local resolved_ip
 
-                                dns_output=$(mktemp /tmp/sni-dns) || return 2
+                                dns_output=$(mktemp /tmp/sni-dns.XXXXXXXXXX) || return 2
 
                                 if ! getent ahostsv4 "$sni" >"$dns_output"; then
                                     rm -f "$dns_output"
