@@ -188,9 +188,18 @@ const Tooling = () => {
  * @returns the sorted versions
  */
 const getSortedVersions = (frameworkName: FrameworkName) => {
+  const framework = PgFramework.get(frameworkName);
   return (
-    // Copy into a new array because `sort` modifies the array in-place
-    [...PgFramework.get(frameworkName).versions]
+    // Exclude the legacy version.
+    //
+    // Important: `filter` creates a new array, which is needed because `sort`
+    // modifies the array in-place.
+    framework.versions
+      .filter((v) => {
+        return framework.legacy?.version
+          ? v !== framework.legacy.version
+          : true;
+      })
       // Newest -> Oldest (SemVer)
       .sort((a, b) => PgCommon.compareVersion(b, a))
   );
