@@ -123,6 +123,14 @@ impl Config {
                         )),
                     },
                 },
+                allowed_domains: get_env::<String>(
+                    "UNSTABLE_BUNDLE_ALLOWED_DOMAINS",
+                    "registry.npmjs.org,registry.yarnpkg.com,github.com,codeload.github.com",
+                )
+                .split(',')
+                .map(str::trim)
+                .map(ToOwned::to_owned)
+                .collect(),
             },
         })
     }
@@ -147,6 +155,8 @@ pub struct DeployConfig {
 pub struct BundleConfig {
     /// Bundle limits
     pub limits: SandboxedRouteLimits,
+    /// Allowed domains during the bundle process (package installation)
+    pub allowed_domains: Vec<String>,
 }
 
 /// General limits
