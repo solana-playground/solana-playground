@@ -983,14 +983,23 @@ export class PgExplorer {
    * @param cb callback function to run
    * @returns a dispose function to clear the event
    */
-  static onNeedRender(cb: () => unknown) {
-    return PgCommon.batchChanges(cb, [
-      PgExplorer.onDidInit,
-      PgExplorer.onDidCreateItem,
-      PgExplorer.onDidDeleteItem,
-      PgExplorer.onDidOpenFile,
-      PgExplorer.onDidCloseFile,
-    ]);
+  static onNeedRender(cb: (...args: unknown[]) => unknown) {
+    return PgCommon.batchChanges(
+      // Do not pass in `cb` directly because explorer needs to re-render even
+      // if the argument value is the same. For example, creating a file triggers
+      // `onDidCreateItem`, and if the user tries to delete the file right after
+      // (without triggering any other event in between), the `onDidDeleteItem`
+      // will use the same value (file path), resulting in no re-render due to
+      // having the same value.
+      () => cb(),
+      [
+        PgExplorer.onDidInit,
+        PgExplorer.onDidCreateItem,
+        PgExplorer.onDidDeleteItem,
+        PgExplorer.onDidOpenFile,
+        PgExplorer.onDidCloseFile,
+      ]
+    );
   }
 
   /**
