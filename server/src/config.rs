@@ -37,11 +37,10 @@ impl Config {
         dotenv().ok();
 
         Ok(Config {
-            client_urls: get_env::<String>("CLIENT_URLS", "http://localhost,https://beta.solpg.io")
-                .split(',')
-                .map(str::trim)
-                .map(ToOwned::to_owned)
-                .collect(),
+            client_urls: get_env_multiple_string(
+                "CLIENT_URLS",
+                "http://localhost,https://beta.solpg.io",
+            ),
             port: get_env("PORT", 8080u16),
             payload_limit: get_env("PAYLOAD_LIMIT", 1024usize * 1024),
             verbose: get_env("VERBOSE", false),
@@ -123,14 +122,10 @@ impl Config {
                         )),
                     },
                 },
-                allowed_domains: get_env::<String>(
+                allowed_domains: get_env_multiple_string(
                     "UNSTABLE_BUNDLE_ALLOWED_DOMAINS",
                     "registry.npmjs.org,registry.yarnpkg.com,github.com,codeload.github.com",
-                )
-                .split(',')
-                .map(str::trim)
-                .map(ToOwned::to_owned)
-                .collect(),
+                ),
             },
         })
     }
@@ -182,6 +177,15 @@ pub struct RouteLimits {
 pub struct DeployLimits {
     /// Route-based limits
     pub route: RouteLimits,
+}
+
+/// Get and parse multiple string values separated by `,` or return the given `default`.
+fn get_env_multiple_string(key: &str, default: &str) -> Vec<String> {
+    get_env::<String>(key, default)
+        .split(',')
+        .map(str::trim)
+        .map(ToOwned::to_owned)
+        .collect()
 }
 
 /// Get and parse the environment variable or return the given `default`.
