@@ -213,12 +213,12 @@ class _PgView {
    *
    * @param elementable elementable to set as the modal
    * @param props component props
-   * @returns the data from `close` method of the modal
+   * @returns the data from the `submit` callback or `undefined` on cancellation
    */
   static async setModal<R, P extends Record<string, any> = {}>(
     elementable: Elementable<P>,
     props?: P
-  ): Promise<R | null> {
+  ): Promise<R | undefined> {
     return await PgCommon.sendAndReceiveCustomEvent(PgView.events.MODAL_SET, {
       elementable,
       props,

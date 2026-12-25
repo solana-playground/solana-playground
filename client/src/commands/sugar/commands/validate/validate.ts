@@ -21,10 +21,11 @@ export const processValidate = async (
 
   term.println(`[1/1] ${Emoji.ASSETS} Loading assets`);
 
-  const files: File[] | null = await PgView.setModal(SugarUploadScreen, {
+  const files: File[] | undefined = await PgView.setModal(SugarUploadScreen, {
     title: "Validate Assets",
   });
   if (!files) throw new Error("You haven't selected files.");
+
   // Sort files based on their name
   files.sort((a, b) => a.name.localeCompare(b.name));
   // Get file names

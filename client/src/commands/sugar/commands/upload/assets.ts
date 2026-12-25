@@ -50,7 +50,7 @@ type GetAssetPairsResult = { assetPairs: [number, AssetPair][]; files: File[] };
 const COLLECTION_FILENAME = "collection";
 
 export const getAssetPairs = async (): Promise<GetAssetPairsResult> => {
-  const files: File[] | null = await PgView.setModal(SugarUploadScreen, {
+  const files: File[] | undefined = await PgView.setModal(SugarUploadScreen, {
     title: "Upload Assets",
   });
   if (!files) throw new Error("You haven't selected files.");

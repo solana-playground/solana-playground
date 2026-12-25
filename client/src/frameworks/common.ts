@@ -356,7 +356,7 @@ const getRustProjectPaths = (files: TupleFiles) => {
  * @returns the selected program name
  */
 const selectProgram = async (programNames: string[]) => {
-  const programName: string | null = await PgView.setModal(SelectProgram, {
+  const programName: string | undefined = await PgView.setModal(SelectProgram, {
     programNames,
   });
   if (!programName) throw new Error("Program not selected");
