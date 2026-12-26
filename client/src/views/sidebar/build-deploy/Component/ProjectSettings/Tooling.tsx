@@ -175,7 +175,11 @@ const Tooling = () => {
         />
       </Row>
 
-      <Row>{statusTextProps && <Text {...statusTextProps} />}</Row>
+      {statusTextProps && (
+        <Row>
+          <Text {...statusTextProps} />
+        </Row>
+      )}
     </Wrapper>
   );
 };
