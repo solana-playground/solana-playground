@@ -58,12 +58,12 @@ export type RequiredKey<T, P extends string> = [P] extends [never]
   ? T
   : MergeUnion<P extends unknown ? RequiredKeyInner<T, P> : never>;
 
-/** Recursively get the inner keys (paths) */
+/** Recursively get the inner keys (paths separated by `.` are supported) */
 type RequiredKeyInner<T, P extends string> = T extends unknown
   ? P extends `${infer K}.${infer Rest}`
     ? K extends keyof T
       ? Omit<T, K> & {
-          [P in K]-?: RequiredKeyInner<NonNullable<T[K]>, Rest>;
+          [P in keyof Pick<T, K>]: RequiredKeyInner<NonNullable<T[P]>, Rest>;
         }
       : T
     : P extends keyof T
