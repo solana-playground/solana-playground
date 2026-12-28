@@ -62,7 +62,14 @@ const Tooling = () => {
   }, []);
 
   const frameworkOpts = useMemo(
-    () => PgFramework.all.map((f) => ({ label: f.name, value: f.name })),
+    () =>
+      PgFramework.all
+        .filter((f) => {
+          const hasOnlyLegacyVersion =
+            f.versions.length === 1 && f.versions[0] === f.legacy?.version;
+          return !hasOnlyLegacyVersion;
+        })
+        .map((f) => ({ label: f.name, value: f.name })),
     []
   );
 
@@ -194,16 +201,12 @@ const Tooling = () => {
 const getSortedVersions = (frameworkName: FrameworkName) => {
   const framework = PgFramework.get(frameworkName);
   return (
-    // Exclude the legacy version.
-    //
-    // Important: `filter` creates a new array, which is needed because `sort`
-    // modifies the array in-place.
     framework.versions
-      .filter((v) => {
-        return framework.legacy?.version
-          ? v !== framework.legacy.version
-          : true;
-      })
+      // Exclude the legacy version.
+      //
+      // Important: `filter` creates a new array, which is needed because `sort`
+      // modifies the array in-place.
+      .filter((v) => v !== framework.legacy?.version)
       // Newest -> Oldest (SemVer)
       .sort((a, b) => PgCommon.compareVersion(b, a))
   );
