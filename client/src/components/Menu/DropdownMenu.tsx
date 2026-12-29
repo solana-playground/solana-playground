@@ -46,7 +46,9 @@ const Wrapper = styled.div`
   position: relative;
 `;
 
-const ClickableWrapper = styled.div``;
+const ClickableWrapper = styled.div`
+  all: inherit;
+`;
 
 const StyledMenuWrapper = styled(MenuWrapper)`
   min-width: 100%;
