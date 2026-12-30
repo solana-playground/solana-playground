@@ -43,7 +43,7 @@ export class PgGithub {
   static parseUrl(url: string) {
     // https://github.com/solana-labs/solana-program-library/tree/master/token/program
     const regex =
-      /(https:\/\/)?(github\.com\/)([\w-]+)\/([\w-]+)(\/)?((tree|blob)\/([\w-.]+))?(\/)?([\w-/.]*)/;
+      /(https:\/\/)?(github\.com\/)([\w-]+)\/([\w.-]+)(\/)?((tree|blob)\/([\w-.]+))?(\/)?([\w-/.]*)/;
     const res = regex.exec(url);
     if (!res) throw new Error("Invalid program url");
 
