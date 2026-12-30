@@ -1,5 +1,5 @@
 {
-  "name": "pinocchio",
+  "name": "native",
   "type": "module",
   "dependencies": {
     "@solana/web3.js": "^1.99.0"
