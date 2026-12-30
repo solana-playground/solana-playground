@@ -1027,12 +1027,27 @@ export class PgCommon {
   static compareVersion(a: string, b: string) {
     const x = PgCommon.parseVersion(a);
     const y = PgCommon.parseVersion(b);
-    return (
-      x.major - y.major ||
-      x.minor - y.minor ||
-      x.patch - y.patch ||
-      (x.pre && y.pre ? x.pre.localeCompare(y.pre) : x.pre ? -1 : y.pre ? 1 : 0)
-    );
+    const core = x.major - y.major || x.minor - y.minor || x.patch - y.patch;
+    if (core || x.pre === y.pre) return core;
+    if (!x.pre) return 1;
+    if (!y.pre) return -1;
+
+    // SemVer compares prerelease identifiers individually, in ASCII order.
+    const left = x.pre.split(".");
+    const right = y.pre.split(".");
+    for (let i = 0; i < Math.min(left.length, right.length); i++) {
+      const a = left[i];
+      const b = right[i];
+      if (a === b) continue;
+
+      const aNumeric = /^\d+$/.test(a);
+      const bNumeric = /^\d+$/.test(b);
+      if (aNumeric !== bNumeric) return aNumeric ? -1 : 1;
+      // Compare digit counts first to avoid losing precision for large numbers.
+      if (aNumeric && a.length !== b.length) return a.length - b.length;
+      return a < b ? -1 : 1;
+    }
+    return left.length - right.length;
   }
 
   /**
