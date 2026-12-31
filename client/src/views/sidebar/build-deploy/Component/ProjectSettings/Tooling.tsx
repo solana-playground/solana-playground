@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 
+import Img from "../../../../../components/Img";
 import Text, { TextProps } from "../../../../../components/Text";
 import Select, { findSelectOption } from "../../../../../components/Select";
 import { Spinner } from "../../../../../components/Loading";
@@ -61,17 +62,23 @@ const Tooling = () => {
     }
   }, []);
 
-  const frameworkOpts = useMemo(
-    () =>
-      PgFramework.all
-        .filter((f) => {
-          const hasOnlyLegacyVersion =
-            f.versions.length === 1 && f.versions[0] === f.legacy?.version;
-          return !hasOnlyLegacyVersion;
-        })
-        .map((f) => ({ label: f.name, value: f.name })),
-    []
-  );
+  const frameworkOpts = useMemo(() => {
+    return PgFramework.all
+      .filter((f) => {
+        const hasOnlyLegacyVersion =
+          f.versions.length === 1 && f.versions[0] === f.legacy?.version;
+        return !hasOnlyLegacyVersion;
+      })
+      .map((f) => ({
+        label: (
+          <Framework>
+            <FrameworkImage src={f.icon} alt={f.name} $circle={f.circleImage} />
+            <FrameworkName>{f.name}</FrameworkName>
+          </Framework>
+        ),
+        value: f.name,
+      }));
+  }, []);
 
   const frameworkOpt = useMemo(
     () => findSelectOption(frameworkOpts, state?.frameworkName),
@@ -227,5 +234,20 @@ const Row = styled.div`
 const SelectLabel = styled.div`
   margin-bottom: 0.25rem;
 `;
+
+const Framework = styled.div`
+  display: flex;
+  gap: 0.5rem;
+`;
+
+const FrameworkImage = styled(Img)<{ $circle?: boolean }>`
+  ${({ $circle }) => css`
+    width: 1rem;
+    height: 1rem;
+    border-radius: ${$circle && "50%"};
+  `}
+`;
+
+const FrameworkName = styled.span``;
 
 export default Tooling;
