@@ -59,17 +59,34 @@ const Folders = () => {
   // Reset ctx selected on clicks anywhere outside the file section
   useOnClickOutside(rootRef, PgExplorer.resetCtxSelectedEl);
 
+  const overStyle = useDndOverStyle();
+
   // No need to memoize here
   const projectRootPath = PgExplorer.getProjectRootPath();
   const projectRootFolder = PgExplorer.getFolderContent(projectRootPath);
   if (!projectRootFolder) return null;
 
-  const { folders } = projectRootFolder;
-  const otherFolders = folders.filter(
+  const { files, folders } = projectRootFolder;
+  const [programFiles, withoutProgramFiles] = PgCommon.filterWithRemaining(
+    files,
+    (f) => f === "Cargo.toml"
+  );
+  const [clientFiles, otherFiles] = PgCommon.filterWithRemaining(
+    withoutProgramFiles,
+    // TODO: Avoid hardcoding file names
     (f) =>
-      f !== PgExplorer.PATHS.SRC_DIRNAME &&
-      f !== PgExplorer.PATHS.CLIENT_DIRNAME &&
-      f !== PgExplorer.PATHS.TESTS_DIRNAME
+      f === "package.json" || f === "package-lock.json" || f === "yarn.lock"
+  );
+
+  const [programFolders, withoutProgramFolders] = PgCommon.filterWithRemaining(
+    folders,
+    (f) => f === PgExplorer.PATHS.SRC_DIRNAME
+  );
+  const [clientFolders, otherFolders] = PgCommon.filterWithRemaining(
+    withoutProgramFolders,
+    (f) =>
+      f === PgExplorer.PATHS.CLIENT_DIRNAME ||
+      f === PgExplorer.PATHS.TESTS_DIRNAME
   );
 
   return (
@@ -78,102 +95,98 @@ const Folders = () => {
 
       <ExplorerDndContext>
         <ExplorerContextMenu {...ctxMenu}>
-          <Wrapper ref={wrapperRef}>
-            <RootWrapper
-              ref={rootRef}
-              id={PgView.ids.ROOT_DIR}
-              data-path={projectRootPath}
-            >
-              {/* Program */}
-              <SectionTopWrapper>
-                <SectionHeader>Program</SectionHeader>
-                {folders.includes(PgExplorer.PATHS.SRC_DIRNAME) ? (
-                  <>
-                    <SectionButton
-                      onClick={ctxMenu.runBuild}
-                      disabled={ctxMenu.buildLoading}
-                      icon={<Wrench />}
-                      addTextMargin
-                    >
-                      Build
-                    </SectionButton>
-                    <SectionButton
-                      onClick={ctxMenu.runDeploy}
-                      disabled={ctxMenu.deployState !== "ready"}
-                      icon={<Rocket />}
-                      addTextMargin
-                    >
-                      Deploy
-                    </SectionButton>
-                  </>
-                ) : (
-                  <SectionButton onClick={ctxMenu.addProgram} icon={<Plus />}>
-                    Add
-                  </SectionButton>
-                )}
-              </SectionTopWrapper>
-              <FolderGroup
-                folders={folders.filter(
-                  (f) => f === PgExplorer.PATHS.SRC_DIRNAME
-                )}
-                projectRootPath={projectRootPath}
-              />
-
-              {/* Client and tests */}
-              <SectionTopWrapper>
-                <SectionHeader>Client</SectionHeader>
-                {folders.includes(PgExplorer.PATHS.CLIENT_DIRNAME) ? (
-                  <SectionButton
-                    onClick={ctxMenu.runClientFolder}
-                    icon={<Triangle rotate="90deg" />}
-                    title="Run All (in client dir)"
-                    addTextMargin
-                  >
-                    Run
-                  </SectionButton>
-                ) : (
-                  <SectionButton onClick={ctxMenu.addClient} icon={<Plus />}>
-                    Add client
-                  </SectionButton>
-                )}
-
-                {folders.includes(PgExplorer.PATHS.TESTS_DIRNAME) ? (
-                  <SectionButton
-                    onClick={ctxMenu.runTestFolder}
-                    icon={<TestTube />}
-                    title="Test All (in tests dir)"
-                  >
-                    Test
-                  </SectionButton>
-                ) : (
-                  <SectionButton onClick={ctxMenu.addTests} icon={<Plus />}>
-                    Add tests
-                  </SectionButton>
-                )}
-              </SectionTopWrapper>
-              <FolderGroup
-                folders={folders.filter(
-                  (f) =>
-                    f === PgExplorer.PATHS.CLIENT_DIRNAME ||
-                    f === PgExplorer.PATHS.TESTS_DIRNAME
-                )}
-                projectRootPath={projectRootPath}
-              />
-
-              {/* Other */}
-              {otherFolders.length > 0 && (
+          <Dnd.Droppable id={projectRootPath} overStyle={overStyle}>
+            <Wrapper ref={wrapperRef}>
+              <RootWrapper
+                ref={rootRef}
+                id={PgView.ids.ROOT_DIR}
+                data-path={projectRootPath}
+              >
+                {/* Program */}
                 <SectionTopWrapper>
-                  <SectionHeader>Other</SectionHeader>
+                  <SectionHeader>Program</SectionHeader>
+                  {folders.includes(PgExplorer.PATHS.SRC_DIRNAME) ? (
+                    <>
+                      <SectionButton
+                        onClick={ctxMenu.runBuild}
+                        disabled={ctxMenu.buildLoading}
+                        icon={<Wrench />}
+                        addTextMargin
+                      >
+                        Build
+                      </SectionButton>
+                      <SectionButton
+                        onClick={ctxMenu.runDeploy}
+                        disabled={ctxMenu.deployState !== "ready"}
+                        icon={<Rocket />}
+                        addTextMargin
+                      >
+                        Deploy
+                      </SectionButton>
+                    </>
+                  ) : (
+                    <SectionButton onClick={ctxMenu.addProgram} icon={<Plus />}>
+                      Add
+                    </SectionButton>
+                  )}
                 </SectionTopWrapper>
-              )}
-              <FolderGroup
-                folders={otherFolders}
-                projectRootPath={projectRootPath}
-              />
-            </RootWrapper>
+                <ItemGroup
+                  items={{ files: programFiles, folders: programFolders }}
+                  projectRootPath={projectRootPath}
+                />
 
-            <Filler ref={fillerRef} />
-          </Wrapper>
+                {/* Client and tests */}
+                <SectionTopWrapper>
+                  <SectionHeader>Client</SectionHeader>
+                  {folders.includes(PgExplorer.PATHS.CLIENT_DIRNAME) ? (
+                    <SectionButton
+                      onClick={ctxMenu.runClientFolder}
+                      icon={<Triangle rotate="90deg" />}
+                      title="Run All (in client dir)"
+                      addTextMargin
+                    >
+                      Run
+                    </SectionButton>
+                  ) : (
+                    <SectionButton onClick={ctxMenu.addClient} icon={<Plus />}>
+                      Add client
+                    </SectionButton>
+                  )}
+
+                  {folders.includes(PgExplorer.PATHS.TESTS_DIRNAME) ? (
+                    <SectionButton
+                      onClick={ctxMenu.runTestFolder}
+                      icon={<TestTube />}
+                      title="Test All (in tests dir)"
+                    >
+                      Test
+                    </SectionButton>
+                  ) : (
+                    <SectionButton onClick={ctxMenu.addTests} icon={<Plus />}>
+                      Add tests
+                    </SectionButton>
+                  )}
+                </SectionTopWrapper>
+                <ItemGroup
+                  items={{ files: clientFiles, folders: clientFolders }}
+                  projectRootPath={projectRootPath}
+                />
+
+                {/* Other */}
+                {(otherFiles.length > 0 || otherFolders.length > 0) && (
+                  <SectionTopWrapper>
+                    <SectionHeader>Other</SectionHeader>
+                  </SectionTopWrapper>
+                )}
+                <ItemGroup
+                  items={{ files: otherFiles, folders: otherFolders }}
+                  projectRootPath={projectRootPath}
+                />
+              </RootWrapper>
+
+              <Filler ref={fillerRef} />
+            </Wrapper>
+          </Dnd.Droppable>
         </ExplorerContextMenu>
       </ExplorerDndContext>
     </>
@@ -282,13 +295,13 @@ const SectionButtonText = styled.span<
 `;
 
 interface FolderGroupProps {
-  folders: string[];
+  items: NonNullable<ReturnType<typeof PgExplorer["getFolderContent"]>>;
   projectRootPath: string;
 }
 
-const FolderGroup: FC<FolderGroupProps> = ({ folders, projectRootPath }) => (
+const ItemGroup: FC<FolderGroupProps> = ({ items, projectRootPath }) => (
   <>
-    {folders
+    {items.folders
       .sort((a, b) => a.localeCompare(b))
       .map((folderName) => (
         <RecursiveFolder
@@ -296,6 +309,27 @@ const FolderGroup: FC<FolderGroupProps> = ({ folders, projectRootPath }) => (
           path={PgCommon.appendSlash(
             PgCommon.joinPaths(projectRootPath, folderName)
           )}
+        />
+      ))}
+
+    {items.files
+      .sort((a, b) => a.localeCompare(b))
+      .map((fileName) => (
+        <Dnd.Draggable
+          key={fileName}
+          id={PgCommon.joinPaths(projectRootPath, fileName)}
+          Item={StyledFile}
+          itemProps={{
+            path: PgCommon.joinPaths(projectRootPath, fileName),
+            name: fileName,
+            depth: 0,
+            onClick: (ev: MouseEvent<HTMLDivElement>) => {
+              const el = ev.currentTarget;
+              const path = PgExplorer.getItemPathFromEl(el)!;
+              PgExplorer.openFile(path);
+            },
+            className: PgView.classNames.FILE,
+          }}
         />
       ))}
   </>
@@ -320,7 +354,6 @@ const RecursiveFolder: FC<RecursiveFolderProps> = ({ path }) => {
 
   const toggle = useCallback((ev: MouseEvent<HTMLDivElement>) => {
     const el = ev.currentTarget;
-    // Set selected
     PgExplorer.setSelectedEl(el);
     PgExplorer.setCtxSelectedEl(el);
 
@@ -332,18 +365,12 @@ const RecursiveFolder: FC<RecursiveFolderProps> = ({ path }) => {
   }, []);
 
   // Open the folder on drag over
-  const handleDragOver = useCallback((el) => {
-    PgExplorer.openFolder(el.firstChild);
-  }, []);
-
-  const theme = useTheme();
-  const overStyle: CSSProperties = useMemo(
-    () => ({
-      background: theme.colors.default.primary + theme.default.transparency.low,
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme.name]
+  const handleDragOver = useCallback(
+    (el) => PgExplorer.openFolder(el.firstChild),
+    []
   );
+
+  const overStyle = useDndOverStyle();
 
   return (
     <Dnd.Droppable id={path} onDragOver={handleDragOver} overStyle={overStyle}>
@@ -421,6 +448,19 @@ const File = forwardRef<HTMLDivElement, FileProps>(
     </div>
   )
 );
+
+/** Theme-based drag-and-drop style on hover */
+const useDndOverStyle = () => {
+  const theme = useTheme();
+  const overStyle: CSSProperties = useMemo(
+    () => ({
+      background: theme.colors.default.primary + theme.default.transparency.low,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [theme.name]
+  );
+  return overStyle;
+};
 
 const Wrapper = styled.div`
   display: flex;
