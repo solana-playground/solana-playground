@@ -1027,11 +1027,36 @@ export class PgCommon {
   static compareVersion(a: string, b: string) {
     const x = PgCommon.parseVersion(a);
     const y = PgCommon.parseVersion(b);
+
+    const comparePrelease = (first: string, second: string) => {
+      const left = first.split(".");
+      const right = second.split(".");
+      for (let i = 0; i < Math.min(left.length, right.length); i++) {
+        const a = left[i];
+        const b = right[i];
+        if (a === b) continue;
+
+        const aNumeric = /^\d+$/.test(a);
+        const bNumeric = /^\d+$/.test(b);
+        if (aNumeric !== bNumeric) return aNumeric ? -1 : 1;
+        // Compare digit counts first to avoid losing precision for large numbers.
+        if (aNumeric && a.length !== b.length) return a.length - b.length;
+        return a < b ? -1 : 1;
+      }
+      return left.length - right.length;
+    };
+
     return (
       x.major - y.major ||
       x.minor - y.minor ||
       x.patch - y.patch ||
-      (x.pre && y.pre ? x.pre.localeCompare(y.pre) : x.pre ? -1 : y.pre ? 1 : 0)
+      (x.pre && y.pre
+        ? comparePrelease(x.pre, y.pre)
+        : x.pre
+        ? -1
+        : y.pre
+        ? 1
+        : 0)
     );
   }
 
