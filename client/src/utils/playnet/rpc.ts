@@ -344,6 +344,13 @@ export class PgPlaynetRpc {
         const [signature, options] = request.params;
         const getTxResult = rpc.getTransaction(signature);
 
+        // Playnet's WASM accessors require a transaction to be present.
+        if (!getTxResult.exists()) {
+          return this._createRpcResponse<"getTransaction">(request, context, {
+            result: null,
+          });
+        }
+
         const meta = getTxResult.meta();
 
         // web3.js expects tx object but solana-cli expects base64 encoded tx
@@ -374,32 +381,32 @@ export class PgPlaynetRpc {
           return balances;
         };
 
+        const result = {
+          slot,
+          transaction: tx,
+          meta: {
+            fee: PgCommon.bigintToInt(meta.fee()),
+            innerInstructions: meta.innerInstructions(),
+            preBalances: convertBalances(meta.preBalances()),
+            postBalances: convertBalances(meta.postBalances()),
+            logMessages: meta.logs(),
+            preTokenBalances: meta.preTokenBalances(),
+            postTokenBalances: meta.postTokenBalances(),
+            err: meta.err() ?? null,
+            loadedAddresses: meta.loadedAddresses(),
+            computeUnitsConsumed: PgCommon.bigintToInt(
+              meta.computeUnitsConsumed()
+            ),
+            rewards: [],
+            status: meta.err() ? { Err: meta.err() } : { Ok: null },
+          },
+          blockTime: PgCommon.bigintToInt(getTxResult.blockTime()),
+          version: getTxResult.version() ?? "legacy",
+        };
+
         return this._createRpcResponse<"getTransaction">(request, context, {
-          // @ts-ignore
-          result: getTxResult.exists()
-            ? {
-                slot,
-                transaction: tx,
-                meta: {
-                  fee: PgCommon.bigintToInt(meta.fee()),
-                  innerInstructions: meta.innerInstructions(),
-                  preBalances: convertBalances(meta.preBalances()),
-                  postBalances: convertBalances(meta.postBalances()),
-                  logMessages: meta.logs(),
-                  preTokenBalances: meta.preTokenBalances(),
-                  postTokenBalances: meta.postTokenBalances(),
-                  err: meta.err() ?? null,
-                  loadedAddresses: meta.loadedAddresses(),
-                  computeUnitsConsumed: PgCommon.bigintToInt(
-                    meta.computeUnitsConsumed()
-                  ),
-                  rewards: [],
-                  status: meta.err() ? { Err: meta.err() } : { Ok: null },
-                },
-                blockTime: PgCommon.bigintToInt(getTxResult.blockTime()),
-                version: getTxResult.version() ?? "legacy",
-              }
-            : null,
+          // @ts-expect-error Playnet also returns a base64 tuple for the CLI.
+          result,
         });
       }
 
