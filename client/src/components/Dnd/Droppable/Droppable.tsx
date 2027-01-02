@@ -1,19 +1,18 @@
 import { CSSProperties, FC, useEffect } from "react";
-import { UniqueIdentifier, useDroppable } from "@dnd-kit/core";
+import { UseDroppableArguments, useDroppable } from "@dnd-kit/core";
 
-interface DroppableProps {
-  id: UniqueIdentifier;
+type DroppableProps = Pick<UseDroppableArguments, "id" | "disabled"> & {
   overStyle?: CSSProperties;
   onDragOver?: (ref: HTMLElement) => void;
-}
+};
 
 const Droppable: FC<DroppableProps> = ({
-  id,
   overStyle,
   onDragOver,
   children,
+  ...droppableArgs
 }) => {
-  const { isOver, node, setNodeRef } = useDroppable({ id });
+  const { isOver, node, setNodeRef } = useDroppable(droppableArgs);
 
   useEffect(() => {
     if (isOver && node.current) onDragOver?.(node.current);
